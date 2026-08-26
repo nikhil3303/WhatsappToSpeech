@@ -21,10 +21,10 @@ export interface AppSettings {
 }
 
 export const defaultSettings: AppSettings = {
-  ttsProvider: (process.env.DEFAULT_TTS_PROVIDER as any) || 'edge',
+  ttsProvider: (process.env.DEFAULT_TTS_PROVIDER as any) || 'elevenlabs',
   edgeVoice: process.env.EDGE_VOICE || 'en-US-AriaNeural',
   openaiVoice: (process.env.OPENAI_VOICE as any) || 'alloy',
-  elevenlabsVoiceId: process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM', // Rachel
+  elevenlabsVoiceId: process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL', // Bella (Female)
   speechRate: '+0%',
   speechPitch: '+0Hz',
   speechVolume: '+0%',

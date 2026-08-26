@@ -423,6 +423,7 @@ btnSaveSettings.addEventListener('click', async () => {
     ttsProvider: provider,
     edgeVoice: provider === 'edge' ? selVoice.value : appSettings.edgeVoice,
     openaiVoice: provider === 'openai' ? selVoice.value : appSettings.openaiVoice,
+    elevenlabsVoiceId: provider === 'elevenlabs' ? selVoice.value : appSettings.elevenlabsVoiceId,
     speechRate: `${rateVal >= 0 ? '+' : ''}${rateVal}%`,
     speechVolume: `${volVal >= 0 ? '+' : ''}${volVal}%`,
     announcementTemplate: txtTemplate.value,

@@ -98,16 +98,19 @@ HOST=0.0.0.0
 # Session Storage
 SESSION_DIR=./data/auth_info
 
-# TTS Engine ('edge' | 'openai' | 'elevenlabs' | 'browser')
-DEFAULT_TTS_PROVIDER=edge
+# Default TTS Engine: 'elevenlabs' | 'edge' | 'openai' | 'browser'
+DEFAULT_TTS_PROVIDER=elevenlabs
+
+# ElevenLabs Configuration (Female Voices: Bella, Sarah, Alice, Lily, Jessica, Matilda, Laura)
+ELEVENLABS_API_KEY=sk_ff441ca8b9ee19e8ecb89d7c0d1fb245ad909b8322d1bd68
+ELEVENLABS_VOICE_ID=EXAVITQu4vr4xnSDxMaL
+
+# Microsoft Edge Neural Voice (Fallback)
 EDGE_VOICE=en-US-AriaNeural
 
-# Optional Paid TTS APIs
+# Optional OpenAI TTS API
 OPENAI_API_KEY=sk-...
 OPENAI_VOICE=alloy
-
-ELEVENLABS_API_KEY=...
-ELEVENLABS_VOICE_ID=21m00Tcm4TlvDq8ikWAM
 
 # Meta WhatsApp Webhook Secret (if using Meta Cloud API)
 WEBHOOK_VERIFY_TOKEN=whatsapp_webhook_secret_token

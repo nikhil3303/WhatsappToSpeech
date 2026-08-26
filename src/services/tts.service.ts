@@ -45,6 +45,16 @@ export class TTSService {
     { id: 'shimmer', name: 'Shimmer (Clear, emotional)', lang: 'en', provider: 'openai' },
   ];
 
+  public static readonly ELEVENLABS_VOICES: VoiceOption[] = [
+    { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Bella (Soft & Pleasant - Female)', lang: 'en-US', gender: 'Female', provider: 'elevenlabs' },
+    { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Sarah (Professional - Female)', lang: 'en-US', gender: 'Female', provider: 'elevenlabs' },
+    { id: 'Xb7hH8MSUJpSbSDYk0k2', name: 'Alice (Confident & Clear - Female)', lang: 'en-GB', gender: 'Female', provider: 'elevenlabs' },
+    { id: 'pFZP5JQG7iQjIQuC4Bku', name: 'Lily (Warm British - Female)', lang: 'en-GB', gender: 'Female', provider: 'elevenlabs' },
+    { id: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica (Friendly American - Female)', lang: 'en-US', gender: 'Female', provider: 'elevenlabs' },
+    { id: 'XrExE9yKIg1WjnnlVkGX', name: 'Matilda (Warm & Expressive - Female)', lang: 'en-US', gender: 'Female', provider: 'elevenlabs' },
+    { id: 'FGY2WhTYpPnrIDTdsKH5', name: 'Laura (Enthusiastic - Female)', lang: 'en-US', gender: 'Female', provider: 'elevenlabs' },
+  ];
+
   constructor() {
     this.edgeTts = new MsEdgeTTS();
     if (config.openaiApiKey) {
@@ -141,13 +151,13 @@ export class TTSService {
     if (!apiKey) {
       throw new Error('ElevenLabs API Key is not configured. Please add ELEVENLABS_API_KEY in settings or .env');
     }
-    const voiceId = settings.elevenlabsVoiceId || '21m00Tcm4TlvDq8ikWAM'; // Rachel default
+    const voiceId = settings.elevenlabsVoiceId || 'EXAVITQu4vr4xnSDxMaL'; // Bella (Female default)
 
     const response = await axios.post(
       `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
       {
         text: text,
-        model_id: 'eleven_monolingual_v1',
+        model_id: 'eleven_multilingual_v2',
         voice_settings: {
           stability: 0.5,
           similarity_boost: 0.75,
@@ -175,6 +185,9 @@ export class TTSService {
   public getVoices(provider: string = 'edge'): VoiceOption[] {
     if (provider === 'openai') {
       return TTSService.OPENAI_VOICES;
+    }
+    if (provider === 'elevenlabs') {
+      return TTSService.ELEVENLABS_VOICES;
     }
     return TTSService.POPULAR_EDGE_VOICES;
   }
