@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp TTS Loudspeaker Cloud</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          },
+          animation: {
+            'pulse-glow': 'pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'equalizer': 'equalizer 1.2s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            pulseGlow: {
+              '0%, 100%': { opacity: 1, filter: 'drop-shadow(0 0 15px rgba(34, 197, 94, 0.6))' },
+              '50%': { opacity: 0.7, filter: 'drop-shadow(0 0 5px rgba(34, 197, 94, 0.2))' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Font Awesome / Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Audio unlock modal / banner for browser autoplay restrictions -->
+  <div id="audioUnlockBanner" class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white px-4 py-3 shadow-lg flex items-center justify-between border-b border-emerald-400/30 transition-all duration-300">
+    <div class="flex items-center space-x-3 max-w-4xl">
+      <div class="p-2 bg-white/20 rounded-full animate-bounce">
+        <i class="fa-solid fa-volume-high text-xl"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-sm sm:text-base">Enable Auto-Loudspeaker Audio</h3>
+        <p class="text-xs sm:text-sm text-emerald-100">Browsers require one click to allow automatic voice playback when messages arrive.</p>
+      </div>
+    </div>
+    <button id="btnUnlockAudio" class="px-5 py-2 bg-white text-emerald-900 font-bold rounded-lg shadow-md hover:bg-emerald-50 active:scale-95 transition-all text-xs sm:text-sm whitespace-nowrap">
+      <i class="fa-solid fa-play mr-1.5"></i> Enable Speaker
+    </button>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 px-4 lg:px-8 py-3.5 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center shadow-lg shadow-brand-500/20 text-white font-extrabold text-xl">
+        <i class="fa-brands fa-whatsapp"></i>
+      </div>
+      <div>
+        <div class="flex items-center space-x-2">
+          <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
+            WhatsApp TTS Loudspeaker
+          </h1>
+          <span class="text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">CLOUD READY</span>
+        </div>
+        <p class="text-xs text-slate-400 hidden sm:block">Real-Time Voice Announcement Engine</p>
+      </div>
+    </div>
+
+    <!-- Status & Loudspeaker Master Switch -->
+    <div class="flex items-center space-x-3 sm:space-x-4">
+      <!-- Live Status Badge -->
+      <div id="waStatusBadge" class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs">
+        <span id="waStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+        <span id="waStatusText" class="font-medium text-slate-300">Connecting...</span>
+      </div>
+
+      <!-- Master Loudspeaker Toggle -->
+      <button id="btnToggleLoudspeaker" class="flex items-center space-x-2 px-4 py-1.5 rounded-lg font-semibold text-xs sm:text-sm bg-brand-600 hover:bg-brand-500 text-white shadow-md shadow-brand-600/30 transition-all active:scale-95">
+        <i id="loudspeakerIcon" class="fa-solid fa-volume-high"></i>
+        <span id="loudspeakerLabel">Loudspeaker Active</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT COLUMN: WhatsApp Link, Speech Controls & Testing (5 Cols) -->
+    <div class="lg:col-span-5 space-y-6">
+
+      <!-- CARD 1: WhatsApp Device Connection / QR Screen -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl shadow-black/40 relative overflow-hidden">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-4">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-qrcode text-brand-500 text-base"></i>
+            <h2 class="font-bold text-sm sm:text-base text-slate-200">WhatsApp Device Link</h2>
+          </div>
+          <button id="btnRefreshSession" title="Restart / Refresh Connection" class="text-xs text-slate-400 hover:text-white p-1.5 rounded hover:bg-slate-800 transition-colors">
+            <i class="fa-solid fa-arrows-rotate mr-1"></i> Re-pair
+          </button>
+        </div>
+
+        <!-- QR Display State -->
+        <div id="qrContainer" class="flex flex-col items-center justify-center p-4 bg-slate-950/60 rounded-xl border border-slate-800/60 min-h-[260px]">
+          <div id="qrLoading" class="flex flex-col items-center space-y-3 text-slate-400 py-6">
+            <i class="fa-solid fa-circle-notch fa-spin text-3xl text-brand-500"></i>
+            <span class="text-xs">Initializing WhatsApp Session...</span>
+          </div>
+
+          <div id="qrWrapper" class="hidden flex flex-col items-center space-y-3">
+            <div class="p-3 bg-white rounded-xl shadow-2xl">
+              <img id="qrImage" src="" alt="WhatsApp QR Code" class="w-48 h-48 sm:w-56 sm:h-56 object-contain" />
+            </div>
+            <p class="text-xs text-slate-400 text-center max-w-xs">
+              Open WhatsApp on your phone &rarr; <span class="text-slate-200 font-semibold">Linked Devices</span> &rarr; <span class="text-slate-200 font-semibold">Link a Device</span> to scan.
+            </p>
+          </div>
+
+          <!-- Connected State View -->
+          <div id="connectedView" class="hidden flex flex-col items-center text-center space-y-3 py-6">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/10 border-2 border-emerald-500 flex items-center justify-center text-emerald-400 text-2xl shadow-lg shadow-emerald-500/20">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-100">WhatsApp Connected!</h3>
+              <p class="text-xs text-slate-400 mt-1">Listening for all incoming messages in real-time.</p>
+            </div>
+            <button id="btnUnlink" class="text-xs text-red-400 hover:text-red-300 underline pt-2">
+              Unlink / Log out
+            </button>
+          </div>
+        </div>
+
+        <!-- Cloud Webhook Tip -->
+        <div class="mt-4 p-3 bg-slate-950/40 rounded-lg border border-slate-800/50 text-[11px] text-slate-400 flex items-start space-x-2.5">
+          <i class="fa-solid fa-cloud text-brand-500 mt-0.5"></i>
+          <div>
+            <span class="font-semibold text-slate-300">Cloud Webhook Ready:</span> You can also receive messages from Meta WhatsApp Cloud API at <code class="text-brand-400">/webhook</code>.
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: Voice & TTS Engine Settings -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl shadow-black/40">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-4">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-sliders text-brand-500 text-base"></i>
+            <h2 class="font-bold text-sm sm:text-base text-slate-200">Voice & Speech Engine</h2>
+          </div>
+          <span class="text-[11px] text-slate-400" id="settingsSavedHint"></span>
+        </div>
+
+        <div class="space-y-4 text-xs sm:text-sm">
+          <!-- TTS Provider -->
+          <div>
+            <label class="block font-medium text-slate-300 mb-1.5">TTS Engine Model</label>
+            <select id="selTTSProvider" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-brand-500">
+              <option value="edge">⚡ Microsoft Edge Neural TTS (Free, Ultra-Realistic)</option>
+              <option value="openai">🤖 OpenAI TTS API (tts-1 / tts-1-hd)</option>
+              <option value="elevenlabs">🎙️ ElevenLabs AI Voices</option>
+              <option value="browser">💻 Browser Native Web Speech</option>
+            </select>
+          </div>
+
+          <!-- Voice Selection Dropdown -->
+          <div>
+            <label class="block font-medium text-slate-300 mb-1.5">Voice Model</label>
+            <select id="selVoice" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-brand-500">
+              <!-- Populated dynamically by JS -->
+            </select>
+          </div>
+
+          <!-- Announcement Template -->
+          <div>
+            <label class="block font-medium text-slate-300 mb-1.5 flex justify-between">
+              <span>Announcement Template</span>
+              <span class="text-[11px] text-slate-500">{sender}, {message}</span>
+            </label>
+            <input id="txtTemplate" type="text" value="Message from {sender}: {message}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-brand-500 text-xs" />
+          </div>
+
+          <!-- Sliders Grid (Speech Rate & Volume) -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <div class="flex justify-between text-xs text-slate-400 mb-1">
+                <span>Speed / Rate</span>
+                <span id="lblSpeedRate">+0%</span>
+              </div>
+              <input id="rngRate" type="range" min="-30" max="50" step="5" value="0" class="w-full accent-brand-500 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs text-slate-400 mb-1">
+                <span>Volume</span>
+                <span id="lblVolume">100%</span>
+              </div>
+              <input id="rngVolume" type="range" min="10" max="100" step="5" value="100" class="w-full accent-brand-500 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Toggles -->
+          <div class="space-y-2 pt-2 border-t border-slate-800/80">
+            <label class="flex items-center space-x-2.5 cursor-pointer">
+              <input id="chkChime" type="checkbox" checked class="rounded bg-slate-950 border-slate-700 text-brand-500 focus:ring-0 w-4 h-4" />
+              <span class="text-xs text-slate-300">Play chime notification before reading 🔔</span>
+            </label>
+            <label class="flex items-center space-x-2.5 cursor-pointer">
+              <input id="chkIgnoreGroups" type="checkbox" class="rounded bg-slate-950 border-slate-700 text-brand-500 focus:ring-0 w-4 h-4" />
+              <span class="text-xs text-slate-300">Ignore group messages (Direct chats only)</span>
+            </label>
+          </div>
+
+          <div class="pt-2">
+            <button id="btnSaveSettings" class="w-full py-2 bg-slate-800 hover:bg-slate-700 active:scale-[0.99] rounded-lg font-semibold text-slate-200 transition-all text-xs flex items-center justify-center space-x-2 border border-slate-700">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Save Settings</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: Simulator / Test Message Trigger -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl shadow-black/40">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-3">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-flask text-amber-400 text-base"></i>
+            <h2 class="font-bold text-sm sm:text-base text-slate-200">Test Voice Simulator</h2>
+          </div>
+          <span class="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full font-mono">DEBUG</span>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">Simulate an incoming WhatsApp message to test audio output immediately.</p>
+        
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="simSender" type="text" placeholder="Sender Name" value="Sarah Jenkins" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-brand-500" />
+            <input id="simPhone" type="text" placeholder="Phone" value="+15550192834" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-brand-500" />
+          </div>
+          <textarea id="simText" rows="2" placeholder="Message text..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-brand-500">Hello! The WhatsApp Text-to-Speech Loudspeaker is working perfectly!</textarea>
+          
+          <button id="btnSendTest" class="w-full py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-lg font-bold text-xs transition-all shadow-md flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Simulate Incoming WhatsApp Message</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: Real-Time Loudspeaker Feed (7 Cols) -->
+    <div class="lg:col-span-7 flex flex-col space-y-6">
+
+      <!-- Active Playback Visualizer Card -->
+      <div class="bg-gradient-to-b from-slate-900 to-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl shadow-black/40">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-3">
+            <div id="visSpeakerIcon" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 transition-colors">
+              <i class="fa-solid fa-bullhorn text-sm"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm sm:text-base text-slate-200" id="currentPlaybackStatus">Speaker Idle</h3>
+              <p class="text-xs text-slate-400" id="currentPlaybackSender">Waiting for incoming messages...</p>
+            </div>
+          </div>
+          <div id="audioVisualizer" class="hidden items-end space-x-1 h-6">
+            <span class="w-1 bg-brand-500 rounded-full animate-equalizer h-3"></span>
+            <span class="w-1 bg-brand-500 rounded-full animate-equalizer h-6" style="animation-delay: 0.2s"></span>
+            <span class="w-1 bg-brand-500 rounded-full animate-equalizer h-4" style="animation-delay: 0.4s"></span>
+            <span class="w-1 bg-brand-500 rounded-full animate-equalizer h-5" style="animation-delay: 0.1s"></span>
+            <span class="w-1 bg-brand-500 rounded-full animate-equalizer h-2" style="animation-delay: 0.3s"></span>
+          </div>
+        </div>
+
+        <div id="activeSpokenBox" class="p-3.5 bg-slate-950/80 rounded-xl border border-slate-800/80 text-xs text-slate-300 italic min-h-[50px] flex items-center">
+          "Messages received will be read aloud here automatically in real time."
+        </div>
+      </div>
+
+      <!-- Live Messages Stream -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl shadow-black/40 flex-1 flex flex-col min-h-[420px]">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-comments text-brand-500 text-base"></i>
+            <h2 class="font-bold text-sm sm:text-base text-slate-200">Live WhatsApp Feed</h2>
+            <span id="msgCountBadge" class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono">0 messages</span>
+          </div>
+          <button id="btnClearFeed" class="text-xs text-slate-400 hover:text-slate-200 p-1 rounded hover:bg-slate-800 transition-colors">
+            <i class="fa-regular fa-trash-can mr-1"></i> Clear
+          </button>
+        </div>
+
+        <!-- Message List Container -->
+        <div id="messagesList" class="flex-1 space-y-3 overflow-y-auto max-h-[560px] pr-1">
+          <!-- Empty State -->
+          <div id="emptyFeedState" class="flex flex-col items-center justify-center py-16 text-slate-500 space-y-3 text-center">
+            <div class="w-12 h-12 rounded-full bg-slate-800/50 flex items-center justify-center text-xl text-slate-600">
+              <i class="fa-regular fa-comment-dots"></i>
+            </div>
+            <p class="text-xs">No WhatsApp messages received yet.</p>
+            <p class="text-[11px] text-slate-600 max-w-xs">Scan the QR code on the left or use the Test Simulator to generate an announcement.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 border-t border-slate-800/80 py-4 px-6 text-center text-xs text-slate-500">
+    WhatsApp TTS Cloud Loudspeaker &bull; Powered by Baileys, Microsoft Edge Neural TTS & OpenAI
+  </footer>
+
+  <!-- Socket.io Client Script -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

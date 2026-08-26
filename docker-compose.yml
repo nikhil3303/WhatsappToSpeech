@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  whatsapp-tts:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: whatsapp-tts-loudspeaker:latest
+    container_name: whatsapp_tts_loudspeaker
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - HOST=0.0.0.0
+      - SESSION_DIR=/app/data/auth_info
+      - DEFAULT_TTS_PROVIDER=edge
+      - EDGE_VOICE=en-US-AriaNeural
+      # Uncomment and fill if using OpenAI or ElevenLabs
+      # - OPENAI_API_KEY=your_openai_api_key_here
+      # - ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
+      # - WEBHOOK_VERIFY_TOKEN=your_meta_webhook_token
+    volumes:
+      # Persistent volume ensures you don't need to re-scan WhatsApp QR code on container restarts
+      - wa_session_data:/app/data/auth_info
+
+volumes:
+  wa_session_data:
+    driver: local

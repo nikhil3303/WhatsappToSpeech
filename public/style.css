@@ -1,0 +1,57 @@
+/* Custom Equalizer Animation */
+@keyframes equalizer {
+  0% {
+    height: 4px;
+  }
+  50% {
+    height: 20px;
+  }
+  100% {
+    height: 8px;
+  }
+}
+
+.animate-equalizer {
+  animation: equalizer 0.8s ease-in-out infinite alternate;
+}
+
+/* Custom Scrollbar for Message Feed */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(51, 65, 85, 0.8);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(71, 85, 105, 1);
+}
+
+/* Message Card Fade In */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message-card {
+  animation: slideInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.speaking-card {
+  border-color: rgba(34, 197, 94, 0.7) !important;
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.25) !important;
+}
